@@ -1,0 +1,14 @@
+{
+  "name": "demineur-moderne",
+  "version": "1.0.0",
+  "description": "Jeu du Démineur moderne, fluide et responsive en HTML5/CSS3/JavaScript (sans audio)",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "build": "node build.js",
+    "test": "node --test tests/engine.test.js"
+  },
+  "keywords": ["minesweeper", "demineur", "game", "modern-ui"],
+  "author": "",
+  "license": "MIT"
+}

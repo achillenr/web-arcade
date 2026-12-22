@@ -1,0 +1,9 @@
+node_modules/
+game-of-life-ultra/dist/
+*.local
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

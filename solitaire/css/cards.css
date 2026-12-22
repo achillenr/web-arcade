@@ -1,0 +1,353 @@
+/**
+ * Solitaire Klondike - Styles des Cartes
+ * Définit la géométrie, les coins, les figures royales, les pips et les animations.
+ */
+
+:root {
+  --card-width: clamp(52px, 10.8vw, 105px);
+  --card-height: calc(var(--card-width) * 1.4);
+  --card-radius: clamp(4px, 0.8vw, 8px);
+  --card-red: #d32f2f;
+  --card-black: #1e293b;
+  --card-border: rgba(0, 0, 0, 0.18);
+  --card-shadow: 0 3px 6px rgba(0, 0, 0, 0.28), 0 1px 3px rgba(0, 0, 0, 0.18);
+  --card-shadow-lifted: 0 14px 28px rgba(0, 0, 0, 0.38), 0 10px 10px rgba(0, 0, 0, 0.22);
+}
+
+/* Conteneur principal d'une carte */
+.card {
+  width: var(--card-width);
+  height: var(--card-height);
+  border-radius: var(--card-radius);
+  position: absolute;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  cursor: grab;
+  perspective: 1000px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+  box-shadow: var(--card-shadow);
+}
+
+.card:active {
+  cursor: grabbing;
+}
+
+/* Face cachée */
+.card.face-down {
+  cursor: default;
+}
+
+/* Couleurs des enseignes */
+.card.red {
+  color: var(--card-red);
+}
+
+.card.black {
+  color: var(--card-black);
+}
+
+/* Structure interne recto/verso en vraie 3D */
+.card-inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  border-radius: var(--card-radius);
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transition: transform 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card-front,
+.card-back {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: var(--card-radius);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* Face visible (Recto) */
+.card-front {
+  background: #ffffff;
+  border: 1px solid var(--card-border);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 4px;
+  transform: rotateY(0deg);
+}
+
+/* Face cachée (Verso) */
+.card-back {
+  background: #ffffff;
+  border: 1px solid var(--card-border);
+  transform: rotateY(180deg);
+}
+
+.card.face-up .card-inner {
+  transform: rotateY(0deg);
+}
+
+.card.face-down .card-inner {
+  transform: rotateY(180deg);
+}
+
+.card-back svg.back-pattern {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: calc(var(--card-radius) - 1px);
+}
+
+/* Coins de carte (Index haut-gauche et bas-droite) */
+.card-corner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  width: clamp(14px, 2.5vw, 24px);
+  pointer-events: none;
+}
+
+.card-corner.top-left {
+  align-self: flex-start;
+}
+
+.card-corner.bottom-right {
+  align-self: flex-end;
+  transform: rotate(180deg);
+}
+
+.card-rank {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-weight: 800;
+  font-size: clamp(11px, 2.2vw, 20px);
+  letter-spacing: -0.5px;
+}
+
+.card-mini-suit {
+  width: clamp(8px, 1.6vw, 15px);
+  height: clamp(8px, 1.6vw, 15px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+.suit-icon,
+.corner-suit-icon,
+.court-suit-icon,
+.pip-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Zone centrale des cartes */
+.card-center {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  pointer-events: none;
+  overflow: hidden;
+  padding: 2px;
+}
+
+/* As Central */
+.ace-center .ace-icon {
+  width: 55%;
+  height: 55%;
+  max-width: 50px;
+  max-height: 50px;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.15));
+}
+
+/* Figures Royales (J, Q, K) */
+.court-card {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.court-frame {
+  width: 90%;
+  height: 94%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+}
+
+.court-illustration {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.court-suit-badge {
+  position: absolute;
+  top: 8%;
+  right: 12%;
+  width: clamp(10px, 2vw, 18px);
+  height: clamp(10px, 2vw, 18px);
+}
+
+.court-label {
+  position: absolute;
+  bottom: 8%;
+  left: 12%;
+  font-weight: 900;
+  font-size: clamp(12px, 2.2vw, 20px);
+  opacity: 0.85;
+}
+
+/* Grille des pips numériques (2 à 10) */
+.number-grid {
+  display: grid;
+  width: 75%;
+  height: 82%;
+  align-items: center;
+  justify-items: center;
+}
+
+.pip-icon {
+  width: clamp(10px, 1.8vw, 18px);
+  height: clamp(10px, 1.8vw, 18px);
+}
+
+/* Dispositions des pips selon le nombre */
+.pips-2 {
+  grid-template-rows: 1fr 1fr;
+}
+.pips-3 {
+  grid-template-rows: 1fr 1fr 1fr;
+}
+.pips-4 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+.pips-5 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr 1fr;
+}
+.pips-5 .pip-icon:nth-child(5) {
+  grid-column: 1 / span 2;
+  grid-row: 2;
+}
+.pips-6 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr 1fr;
+}
+.pips-7 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr 1fr 1fr;
+}
+.pips-7 .pip-icon:nth-child(7) {
+  grid-column: 1 / span 2;
+  grid-row: 2;
+}
+.pips-8 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr 1fr 1fr;
+}
+.pips-9 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(5, 1fr);
+}
+.pips-9 .pip-icon:nth-child(9) {
+  grid-column: 1 / span 2;
+  grid-row: 3;
+}
+.pips-10 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(5, 1fr);
+}
+
+/* Cartes en cours de glissement (Fantôme) */
+.drag-ghost .card {
+  box-shadow: var(--card-shadow-lifted);
+  transform: scale(1.04) rotate(1.5deg);
+  transition: none;
+}
+
+/* Surbrillances d'indice */
+@keyframes pulseHint {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.8), var(--card-shadow);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(255, 215, 0, 0), var(--card-shadow);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 215, 0, 0), var(--card-shadow);
+  }
+}
+
+.card.hint-pulse,
+.pile-stock.hint-pulse {
+  animation: pulseHint 1.2s infinite ease-in-out;
+  outline: 3px solid #ffd700;
+  outline-offset: 2px;
+}
+
+.foundation-slot.hint-target-pulse,
+.tableau-column.hint-target-pulse {
+  outline: 3px dashed #ffd700;
+  outline-offset: 3px;
+  background-color: rgba(255, 215, 0, 0.15) !important;
+}
+
+/* Secousse en cas de coup impossible */
+@keyframes shakeNoMove {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-4px); }
+}
+
+.shake-no-move {
+  animation: shakeNoMove 0.3s ease;
+}
+
+/* Animations de vol de cartes */
+.card-flight-container {
+  position: fixed;
+  pointer-events: none;
+  z-index: 99999;
+  will-change: transform;
+}
+
+.card-flight-container .card {
+  position: absolute;
+  left: 0;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35), 0 10px 10px rgba(0, 0, 0, 0.22);
+  transition: none;
+}
+
+/* Effet d'apparition douce lors de la distribution */
+@keyframes cardDealAppear {
+  0% {
+    opacity: 0;
+    transform: scale(0.85) translateY(-20px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.card.just-dealt {
+  animation: cardDealAppear 0.2s ease-out;
+}
+

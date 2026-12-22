@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Wordle Illimité - Jeu de mots en français & anglais</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="header-group">
+            <button id="help-btn" class="icon-btn" title="Règles du jeu" aria-label="Aide">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            </button>
+            <button id="stats-btn" class="icon-btn" title="Statistiques" aria-label="Statistiques">
+                <svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"></path></svg>
+            </button>
+        </div>
+
+        <div class="title-container">
+            <h1>Wordle</h1>
+            <span class="badge-unlimited">Illimité</span>
+        </div>
+
+        <div class="header-group">
+            <button id="new-game-btn" class="new-game-btn-header" title="Nouvelle partie immédiate">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>
+                <span>Nouveau</span>
+            </button>
+            <button id="lang-btn" class="lang-btn" title="Changer de langue">FR</button>
+            <button id="sound-btn" class="icon-btn" title="Activer/Désactiver le son" aria-label="Son">
+                <svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+            </button>
+            <button id="settings-btn" class="icon-btn" title="Paramètres" aria-label="Paramètres">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <div class="board-container">
+            <div id="board" class="board"></div>
+        </div>
+        <div id="keyboard" class="keyboard"></div>
+    </main>
+
+    <!-- Conteneur des notifications toast -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Modal Aide / Règles -->
+    <div id="help-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Comment Jouer</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <p class="help-p">Devinez le mot secret de <strong>5 lettres</strong> en <strong>6 essais</strong> ou moins.</p>
+            <p class="help-p">Chaque proposition doit être un mot valide. Appuyez sur Entrée pour valider votre tentative.</p>
+            <p class="help-p">Après chaque essai, la couleur des tuiles change pour vous donner des indices :</p>
+            
+            <div class="help-sample-row">
+                <div class="help-sample-tile" style="background-color: var(--color-correct); border-color: var(--color-correct); color: #fff;">P</div>
+                <div class="help-sample-tile">O</div>
+                <div class="help-sample-tile">M</div>
+                <div class="help-sample-tile">M</div>
+                <div class="help-sample-tile">E</div>
+            </div>
+            <p class="help-p">La lettre <strong>P</strong> est dans le mot et à la <strong>bonne place</strong>.</p>
+
+            <div class="help-sample-row">
+                <div class="help-sample-tile">T</div>
+                <div class="help-sample-tile" style="background-color: var(--color-present); border-color: var(--color-present); color: #fff;">A</div>
+                <div class="help-sample-tile">B</div>
+                <div class="help-sample-tile">L</div>
+                <div class="help-sample-tile">E</div>
+            </div>
+            <p class="help-p">La lettre <strong>A</strong> est dans le mot mais au <strong>mauvais endroit</strong>.</p>
+
+            <div class="help-sample-row">
+                <div class="help-sample-tile">L</div>
+                <div class="help-sample-tile">I</div>
+                <div class="help-sample-tile">V</div>
+                <div class="help-sample-tile" style="background-color: var(--color-absent); border-color: var(--color-absent); color: #fff;">R</div>
+                <div class="help-sample-tile">E</div>
+            </div>
+            <p class="help-p">La lettre <strong>R</strong> n'est <strong>pas dans le mot</strong>.</p>
+
+            <p class="help-p" style="margin-top: 16px; border-top: 1px solid var(--border-color); padding-top: 12px;">
+                <strong>Parties illimitées :</strong> Jouez autant de parties que vous voulez ! Cliquez simplement sur <strong>Nouveau</strong> à tout moment.
+            </p>
+        </div>
+    </div>
+
+    <!-- Modal Statistiques -->
+    <div id="stats-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Statistiques</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div id="stats-container"></div>
+        </div>
+    </div>
+
+    <!-- Modal Fin de Partie -->
+    <div id="game-over-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="game-over-title" class="modal-title">Partie Terminée</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <p id="game-over-desc" style="text-align: center; font-size: 1.05rem; margin-bottom: 8px;"></p>
+            <div class="solution-banner">
+                <div style="font-size: 0.85rem; text-transform: uppercase; color: var(--text-muted);">Mot secret</div>
+                <div id="solution-word" class="solution-word"></div>
+            </div>
+            <div id="game-over-stats-container"></div>
+            <div class="game-over-actions">
+                <button id="share-btn" class="btn-secondary">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                    <span>Partager</span>
+                </button>
+                <button id="modal-new-game-btn" class="btn-primary">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>
+                    <span>Rejouer</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Paramètres -->
+    <div id="settings-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Paramètres</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            
+            <div class="setting-item">
+                <div class="setting-info">
+                    <span class="setting-name">Mode Sombre</span>
+                    <span class="setting-desc">Thème sombre reposant pour les yeux</span>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="theme-toggle" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <span class="setting-name">Contraste Élevé</span>
+                    <span class="setting-desc">Couleurs optimisées pour le daltonisme (Orange & Bleu)</span>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="contrast-toggle">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <span class="setting-name">Effets Sonores</span>
+                    <span class="setting-desc">Bruits de frappe, tintements et fanfare</span>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="sound-toggle" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <span class="setting-name">Mode Difficile</span>
+                    <span class="setting-desc">Les indices révélés doivent obligatoirement être réutilisés</span>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="hard-mode-toggle">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <span class="setting-name">Disposition Clavier</span>
+                    <span class="setting-desc">Choisir entre AZERTY et QWERTY</span>
+                </div>
+                <select id="layout-select" class="setting-select">
+                    <option value="AZERTY">AZERTY</option>
+                    <option value="QWERTY">QWERTY</option>
+                </select>
+            </div>
+
+            <div class="setting-item" style="border-bottom: none; padding-top: 20px;">
+                <div class="setting-info">
+                    <span class="setting-name">Abandonner</span>
+                    <span class="setting-desc">Révéler la solution de la partie actuelle</span>
+                </div>
+                <button id="give-up-btn" class="btn-secondary" style="padding: 6px 14px; font-size: 0.85rem; color: #e74c3c; border-color: #e74c3c;">
+                    Révéler le mot
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="words-fr.js"></script>
+    <script src="words-en.js"></script>
+    <script src="audio.js"></script>
+    <script src="confetti.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>

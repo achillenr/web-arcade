@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Solitaire Klondike - Jeu de Cartes Classique</title>
+  <meta name="description" content="Jeu de cartes Solitaire Klondike moderne, fluide et complet avec animations, effets sonores et cascade de victoire légendaire.">
+  <link rel="stylesheet" href="css/cards.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="theme-classic-green">
+
+  <!-- En-tête du Jeu -->
+  <header class="game-header">
+    <div class="brand-section">
+      <h1 class="brand-title">
+        <span>Solitaire</span>
+        <span class="suits-decor">♠ ♥ ♦ ♣</span>
+      </h1>
+    </div>
+
+    <!-- Barre d'état en direct -->
+    <div class="stats-bar">
+      <div class="stat-item" title="Score actuel">
+        <span class="stat-label">Score</span>
+        <span id="stat-score" class="stat-value">0</span>
+      </div>
+      <div class="stat-item" title="Nombre de coups joués">
+        <span class="stat-label">Coups</span>
+        <span id="stat-moves" class="stat-value">0</span>
+      </div>
+      <div class="stat-item" title="Chronomètre">
+        <span class="stat-label">Temps</span>
+        <span id="stat-timer" class="stat-value">00:00</span>
+      </div>
+    </div>
+
+    <!-- Actions Rapides -->
+    <div class="actions-bar">
+      <button id="btn-auto-complete" class="btn btn-auto-complete" title="Terminer automatiquement la partie">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        </svg>
+        <span class="btn-text">Fin Auto</span>
+      </button>
+
+      <button id="btn-undo" class="btn" title="Annuler le dernier coup (Ctrl+Z)" disabled>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7v6h6M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+        </svg>
+        <span class="btn-text">Annuler</span>
+      </button>
+
+      <button id="btn-hint" class="btn" title="Obtenir un indice (H)">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>
+        </svg>
+        <span class="btn-text">Indice</span>
+      </button>
+
+      <button id="btn-new-game" class="btn btn-primary" title="Commencer une nouvelle partie (N)">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+        </svg>
+        <span class="btn-text">Nouveau</span>
+      </button>
+
+      <button id="btn-sound" class="btn btn-icon-only btn-sound" title="Couper / Activer le son (M)">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        </svg>
+      </button>
+
+      <button id="btn-settings" class="btn btn-icon-only" title="Paramètres d'apparence et règles">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+
+      <button id="btn-stats" class="btn btn-icon-only" title="Statistiques de jeu">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="20" x2="18" y2="10"></line>
+          <line x1="12" y1="20" x2="12" y2="4"></line>
+          <line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+      </button>
+
+      <button id="btn-rules" class="btn btn-icon-only" title="Règles du jeu">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Aire de Jeu Principale -->
+  <main class="board-container">
+    <div id="solitaire-board" class="game-board">
+
+      <!-- Ligne Supérieure : Pioche, Défausse et 4 Fondations -->
+      <section class="top-row" aria-label="Zone de pioche et fondations">
+        <div class="stock-waste-group">
+          <!-- Pioche (Stock) -->
+          <div id="stock-pile" class="card-slot pile-stock" role="button" aria-label="Pioche"></div>
+          <!-- Défausse (Waste / Talon) -->
+          <div id="waste-pile" class="card-slot pile-waste" aria-label="Défausse"></div>
+        </div>
+
+        <!-- 4 Piles de Fondations -->
+        <div class="foundations-group" role="region" aria-label="Fondations">
+          <div class="card-slot foundation-slot" data-index="0" aria-label="Fondation 1"></div>
+          <div class="card-slot foundation-slot" data-index="1" aria-label="Fondation 2"></div>
+          <div class="card-slot foundation-slot" data-index="2" aria-label="Fondation 3"></div>
+          <div class="card-slot foundation-slot" data-index="3" aria-label="Fondation 4"></div>
+        </div>
+      </section>
+
+      <!-- Ligne Inférieure : 7 Colonnes du Tableau -->
+      <section class="tableau-row" aria-label="Tableau de 7 colonnes">
+        <div class="tableau-column" data-index="0" aria-label="Colonne 1"></div>
+        <div class="tableau-column" data-index="1" aria-label="Colonne 2"></div>
+        <div class="tableau-column" data-index="2" aria-label="Colonne 3"></div>
+        <div class="tableau-column" data-index="3" aria-label="Colonne 4"></div>
+        <div class="tableau-column" data-index="4" aria-label="Colonne 5"></div>
+        <div class="tableau-column" data-index="5" aria-label="Colonne 6"></div>
+        <div class="tableau-column" data-index="6" aria-label="Colonne 7"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Notification Toast -->
+  <div id="toast-notification" class="toast-notification" role="status" aria-live="polite"></div>
+
+  <!-- Canvas de la Cascade de Victoire -->
+  <canvas id="win-canvas" class="win-canvas"></canvas>
+
+  <!-- Modale : Paramètres -->
+  <div id="modal-settings" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-settings-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-settings-title" class="modal-title">⚙️ Paramètres</h2>
+        <button class="modal-close" aria-label="Fermer">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <h3 style="margin-bottom: 8px; font-size: 14px;">Tapis de Jeu</h3>
+          <div class="theme-grid">
+            <div class="theme-option selected" data-theme="theme-classic-green">Casino</div>
+            <div class="theme-option" data-theme="theme-midnight-blue">Nuit</div>
+            <div class="theme-option" data-theme="theme-velvet-red">Velours</div>
+            <div class="theme-option" data-theme="theme-dark-wood">Bois</div>
+            <div class="theme-option" data-theme="theme-retro-95">Rétro 95</div>
+          </div>
+        </div>
+
+        <div>
+          <h3 style="margin-bottom: 8px; font-size: 14px;">Dos des Cartes</h3>
+          <div class="back-grid">
+            <div class="back-option selected" data-back="classic-blue" title="Bleu Classique">
+              <svg viewBox="0 0 100 140"><rect width="100" height="140" fill="#205da4"/><circle cx="50" cy="70" r="14" fill="#1b4d89" stroke="#fff"/></svg>
+            </div>
+            <div class="back-option" data-back="classic-red" title="Rouge Rubis">
+              <svg viewBox="0 0 100 140"><rect width="100" height="140" fill="#a82323"/><circle cx="50" cy="70" r="14" fill="#8b1e1e" stroke="#fff"/></svg>
+            </div>
+            <div class="back-option" data-back="retro-palm" title="Rétro Plage 95">
+              <svg viewBox="0 0 100 140"><rect width="100" height="140" fill="#1b7ced"/><circle cx="50" cy="55" r="18" fill="#ffcc00"/><path d="M4,85 Q50,75 96,85 L96,136 L4,136 Z" fill="#004080"/></svg>
+            </div>
+            <div class="back-option" data-back="modern-gold" title="Noir & Or Luxe">
+              <svg viewBox="0 0 100 140"><rect width="100" height="140" fill="#1b1e24"/><polygon points="50,52 62,70 50,88 38,70" fill="#ffd700"/></svg>
+            </div>
+            <div class="back-option" data-back="royal-crest" title="Blason Royal">
+              <svg viewBox="0 0 100 140"><rect width="100" height="140" fill="#183028"/><circle cx="50" cy="70" r="18" fill="#d4af37"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 style="margin-bottom: 8px; font-size: 14px;">Tirage de la Pioche</h3>
+          <div class="radio-group">
+            <label class="radio-label">
+              <input type="radio" name="draw-mode" value="1" checked> 1 Carte (Accessible)
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="draw-mode" value="3"> 3 Cartes (Classique)
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale : Statistiques -->
+  <div id="modal-stats" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-stats-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-stats-title" class="modal-title">📊 Statistiques</h2>
+        <button class="modal-close" aria-label="Fermer">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-box-title">Parties Jouées</span>
+            <span id="stat-played" class="stat-box-value">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-box-title">Victoires</span>
+            <span id="stat-won" class="stat-box-value">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-box-title">% Victoires</span>
+            <span id="stat-win-rate" class="stat-box-value">0%</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-box-title">Meilleur Score</span>
+            <span id="stat-best-score" class="stat-box-value">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-box-title">Meilleur Temps</span>
+            <span id="stat-best-time" class="stat-box-value">--:--</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-box-title">Série Actuelle</span>
+            <span id="stat-streak" class="stat-box-value">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale : Règles du Jeu -->
+  <div id="modal-rules" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-rules-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-rules-title" class="modal-title">📖 Règles du Solitaire</h2>
+        <button class="modal-close" aria-label="Fermer">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Objectif :</strong> Empiler toutes les cartes sur les 4 fondations supérieures, par enseigne (♠ ♥ ♦ ♣), de l'As jusqu'au Roi.</p>
+        
+        <h4 style="color: #ffd700; margin-top: 6px;">Tableau (7 colonnes)</h4>
+        <ul style="padding-left: 20px;">
+          <li>Empilez en ordre décroissant (Roi, Dame, Valet... 2, As) en <strong>alternant les couleurs</strong> (rouge sur noir, noir sur rouge).</li>
+          <li>Les espaces vides ne peuvent être occupés que par un <strong>Roi</strong> (ou une suite commençant par un Roi).</li>
+          <li>Vous pouvez déplacer une carte seule ou toute une suite ordonnée de cartes visibles ensemble.</li>
+        </ul>
+
+        <h4 style="color: #ffd700; margin-top: 6px;">Contrôles Rapides</h4>
+        <ul style="padding-left: 20px;">
+          <li><strong>1 Clic / Tap :</strong> Déplace automatiquement la carte vers la meilleure destination valide (fondation prioritaire).</li>
+          <li><strong>Glisser-déposer :</strong> Déplacez précisément vos cartes ou vos piles à la souris ou au doigt.</li>
+          <li><strong>Raccourcis :</strong> <code>Ctrl+Z</code> pour annuler, <code>H</code> pour un indice, <code>N</code> pour une nouvelle partie, <code>M</code> pour couper/activer le son.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale : Victoire -->
+  <div id="modal-win" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-win-title">
+    <div class="modal-card" style="text-align: center;">
+      <div class="modal-body win-content">
+        <div class="win-icon">🏆</div>
+        <h2 id="modal-win-title" class="win-title">Félicitations !</h2>
+        <p style="color: var(--text-muted);">Vous avez brillamment remporté la partie de Solitaire !</p>
+
+        <div class="stats-grid" style="width: 100%; margin: 8px 0;">
+          <div class="stat-box">
+            <span class="stat-box-title">Score Final</span>
+            <span id="win-score" class="stat-box-value">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-box-title">Coups</span>
+            <span id="win-moves" class="stat-box-value">0</span>
+          </div>
+          <div class="stat-box" style="grid-column: 1 / span 2;">
+            <span class="stat-box-title">Temps Total</span>
+            <span id="win-time" class="stat-box-value">00:00</span>
+          </div>
+        </div>
+
+        <button id="btn-play-again" class="btn btn-primary" style="padding: 10px 24px; font-size: 15px; margin-top: 6px;">
+          Rejouer une Partie
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts du Jeu -->
+  <script src="js/cards.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/animator.js"></script>
+  <script src="js/win-animation.js"></script>
+  <script src="js/dragdrop.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

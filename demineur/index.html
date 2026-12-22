@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Démineur Moderne & Solveur Visuel</title>
+  <link rel="stylesheet" href="src/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💣</text></svg>">
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-container">
+    <!-- En-tête principal de l'application -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2a1 1 0 0 1 1 1v2.07a8.003 8.003 0 0 1 5.93 5.93H21a1 1 0 1 1 0 2h-2.07a8.003 8.003 0 0 1-5.93 5.93V21a1 1 0 1 1-2 0v-2.07a8.003 8.003 0 0 1-5.93-5.93H3a1 1 0 1 1 0-2h2.07a8.003 8.003 0 0 1 5.93-5.93V3a1 1 0 0 1 1-1zm0 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/>
+          </svg>
+        </div>
+        <h1 class="brand-title">Démineur <span style="font-weight: 400; font-size: 1.1rem; color: var(--accent);">Master</span></h1>
+      </div>
+
+      <div class="header-actions">
+        <button id="stats-btn" class="icon-btn" title="Statistiques et records">
+          <span id="icon-stats"></span>
+        </button>
+        <button id="help-btn" class="icon-btn" title="Règles et contrôles">
+          <span id="icon-help"></span>
+        </button>
+        <button id="theme-toggle" class="icon-btn" title="Changer de thème">
+          <!-- Injecté dynamiquement -->
+        </button>
+      </div>
+    </header>
+
+    <!-- Barre de navigation des modes (Onglets) -->
+    <nav class="main-tabs" aria-label="Modes de jeu">
+      <button class="main-tab-btn active" id="tab-btn-game" data-tab="game">
+        <span>🎮</span> Mode Jeu
+      </button>
+      <button class="main-tab-btn" id="tab-btn-solver" data-tab="solver">
+        <span>🤖</span> Solveur Visuel & Schémas
+      </button>
+    </nav>
+
+    <!-- Sélecteur de difficulté (accessible dans tous les modes) -->
+    <nav class="difficulty-nav" aria-label="Niveaux de difficulté">
+      <button class="diff-btn active" data-difficulty="beginner">Débutant (9×9)</button>
+      <button class="diff-btn" data-difficulty="intermediate">Intermédiaire (16×16)</button>
+      <button class="diff-btn" data-difficulty="expert">Expert (30×16)</button>
+      <button class="diff-btn" data-difficulty="grandmaster">Grand Maître (30×20)</button>
+      <button class="diff-btn" data-difficulty="giant">Géant (40×20)</button>
+      <button class="diff-btn" data-difficulty="custom">Personnalisé</button>
+      <button id="guess-free-toggle" class="btn-guessfree active" title="Garantit mathématiquement 0% de hasard (résoluble à 100% par l'algèbre pure)">
+        🎯 Sans Devinette : <span class="guessfree-status">ON</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- ONGLET 1 : MODE JEU CLASSIQUE                                         -->
+    <!-- ===================================================================== -->
+    <div class="tab-content active" id="tab-game">
+      <!-- Emplacement du boîtier de jeu -->
+      <div id="game-board-container" style="width: 100%; display: flex; justify-content: center;">
+        <!-- .game-card est injectée ici par défaut -->
+        <main class="game-card" id="main-game-card">
+          <!-- Barre d'état (Mines restantes, Smiley interactif, Chronomètre) -->
+          <section class="status-bar">
+            <div class="stat-pill mines" title="Mines restantes">
+              <span id="icon-flag-mines"></span>
+              <span id="mines-count">010</span>
+            </div>
+
+            <button id="status-btn" class="status-button" title="Nouvelle partie" aria-label="Réinitialiser la partie">
+              😊
+            </button>
+
+            <div class="stat-pill timer" title="Temps écoulé">
+              <span id="icon-timer"></span>
+              <span id="timer-count">000</span>
+            </div>
+          </section>
+
+          <!-- Contrôles rapides sous la barre de statut -->
+          <div style="display: flex; gap: 0.5rem; width: 100%; justify-content: space-between; align-items: center;">
+            <button id="flag-mode-btn" class="flag-mode-toggle" title="Poser des drapeaux au clic direct">
+              <span id="flag-btn-icon"></span>
+              <span>Mode Drapeau</span>
+            </button>
+            <button id="quick-hint-btn" class="btn-solver" title="Voir la déduction du solveur sur la grille actuelle">
+              <span>💡</span> Obtenir un indice
+            </button>
+          </div>
+
+          <!-- Grille de jeu -->
+          <div class="board-wrapper">
+            <div id="board-grid" class="board-grid"></div>
+          </div>
+
+          <!-- Message de résultat -->
+          <div id="game-message" class="game-message"></div>
+        </main>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ONGLET 2 : SOLVEUR VISUEL & CALCULS MATHÉMATIQUES                    -->
+    <!-- ===================================================================== -->
+    <div class="tab-content" id="tab-solver">
+      <div class="solver-layout">
+        <!-- Colonne Gauche : Grille et Contrôles Vidéo -->
+        <div class="solver-left-col">
+          <!-- Le conteneur de la grille (game-card) se déplace ici en mode solveur -->
+          <div id="solver-board-slot" style="width: 100%; display: flex; justify-content: center;"></div>
+
+          <!-- Barre de contrôles du Solveur (Play, Pause, Pas suivant, Vitesse, Zoom, Bouclier) -->
+          <div class="solver-controls-bar">
+            <div class="playback-btns">
+              <button id="solver-btn-play" class="btn-solver" title="Résolution automatique continue">
+                <span>▶️</span> Résoudre
+              </button>
+              <button id="solver-btn-step" class="btn-solver" title="Calculer et jouer la prochaine étape">
+                <span>⏭️</span> Pas suivant
+              </button>
+              <button id="solver-btn-reset" class="btn-solver" title="Réinitialiser l'analyse">
+                <span>🔄</span> Reset
+              </button>
+            </div>
+
+            <div class="solver-speed-wrap">
+              <span>Vitesse :</span>
+              <select id="solver-speed-select" class="solver-speed-select" aria-label="Vitesse d'animation">
+                <option value="600">Lent (600ms)</option>
+                <option value="250" selected>Moyen (250ms)</option>
+                <option value="50">Rapide (50ms)</option>
+                <option value="0">Instantané (0ms)</option>
+              </select>
+            </div>
+
+            <!-- Contrôles de zoom et sécurité anti-défaite -->
+            <div style="display: flex; gap: 0.4rem; align-items: center;">
+              <button id="btn-zoom-out" class="btn-solver" title="Réduire la taille des cases">🔍 -</button>
+              <button id="btn-zoom-in" class="btn-solver" title="Agrandir la taille des cases">🔍 +</button>
+              <button id="btn-zoom-auto" class="btn-solver" title="Ajuster la taille automatiquement">📐 Auto</button>
+              <button id="solver-shield-toggle" class="btn-solver btn-shield" title="Bouclier anti-mine : évite de perdre sur les situations de devinette 50/50">
+                <span>🛡️</span> Bouclier : <span class="shield-status">OFF</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Colonne Droite : Dashboard Pédagogique & Équations -->
+        <div class="solver-right-col">
+          <!-- 1. Bannière d'État en Direct -->
+          <div class="solver-status-card" id="solver-status-banner">
+            <div class="status-row-top">
+              <span class="status-badge" id="solver-badge">Prêt</span>
+              <span class="action-badge" id="solver-target-action">EN ATTENTE</span>
+              <span class="font-mono" style="font-size: 0.85rem; color: var(--text-muted);" id="solver-target-cell">Case : --</span>
+            </div>
+            <p class="solver-explanation" id="solver-explanation">
+              Sélectionnez une vitesse puis cliquez sur "Pas suivant" pour voir le raisonnement étape par étape ou "Résoudre" pour le mode automatique.
+            </p>
+          </div>
+
+          <!-- 2. Carte Analyse Mathématique & Entropie de Shannon -->
+          <div class="solver-card">
+            <div class="solver-card-header">
+              <h3 class="solver-card-title">📊 Probabilités & Entropie de Shannon</h3>
+              <span class="font-mono" style="font-size: 0.85rem; color: var(--accent); font-weight: 700;" id="solver-entropy-badge">H = 0.00 bits</span>
+            </div>
+
+            <div class="entropy-gauge-wrap">
+              <div class="entropy-gauge-label">
+                <span>Incertitude d'information $H(X)$</span>
+                <span class="font-mono" id="solver-entropy-text">0.00 bits</span>
+              </div>
+              <div class="entropy-gauge-bar">
+                <div class="entropy-gauge-fill" id="solver-entropy-fill" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-primary); margin-top: 0.3rem;">
+              Distribution marginale des mines frontalières :
+            </div>
+            <div class="prob-bars-grid" id="solver-prob-bars">
+              <div class="text-muted" style="font-size: 0.85rem;">Aucune distribution active</div>
+            </div>
+
+            <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-primary); margin-top: 0.3rem;">
+              Système d'équations de contraintes :
+            </div>
+            <div class="equations-wrap" id="solver-equations-list">
+              <div class="text-muted" style="font-size: 0.85rem;">Déduction directe (hors système CSP)</div>
+            </div>
+          </div>
+
+          <!-- 3. Métriques & Performance -->
+          <div class="solver-card">
+            <div class="solver-card-header">
+              <h3 class="solver-card-title">⚡ Métriques & Journal de Raisonnement</h3>
+            </div>
+
+            <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+              <div class="stat-box">
+                <div id="solver-stat-steps" class="stat-box-val">0</div>
+                <div class="stat-box-lbl">Déductions</div>
+              </div>
+              <div class="stat-box">
+                <div id="solver-stat-time" class="stat-box-val" style="font-size: 1.1rem;">0.00 ms</div>
+                <div class="stat-box-lbl">Temps de calcul</div>
+              </div>
+              <div class="stat-box">
+                <div id="solver-stat-frontier" class="stat-box-val">0</div>
+                <div class="stat-box-lbl">Frontière active</div>
+              </div>
+            </div>
+
+            <div class="solver-log" id="solver-log">
+              <div class="log-empty">Le journal des calculs apparaîtra ici...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL : Niveau personnalisé -->
+  <div id="custom-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">Partie personnalisée</h2>
+        <button class="close-btn" data-close-modal="custom-modal">&times;</button>
+      </div>
+      <form id="custom-form" class="modal-body">
+        <div class="form-group">
+          <label for="custom-rows">Lignes (4 à 50) :</label>
+          <input type="number" id="custom-rows" class="form-input" min="4" max="50" value="12" required>
+        </div>
+        <div class="form-group">
+          <label for="custom-cols">Colonnes (4 à 50) :</label>
+          <input type="number" id="custom-cols" class="form-input" min="4" max="50" value="12" required>
+        </div>
+        <div class="form-group">
+          <label for="custom-mines">Nombre de mines :</label>
+          <input type="number" id="custom-mines" class="form-input" min="1" max="500" value="20" required>
+        </div>
+        <button type="submit" class="btn-primary" style="margin-top: 0.5rem;">Lancer la partie</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL : Statistiques & Meilleurs Scores -->
+  <div id="stats-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">Statistiques & Records</h2>
+        <button class="close-btn" data-close-modal="stats-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div id="stat-played" class="stat-box-val">0</div>
+            <div class="stat-box-lbl">Parties jouées</div>
+          </div>
+          <div class="stat-box">
+            <div id="stat-won" class="stat-box-val">0</div>
+            <div class="stat-box-lbl">Victoires</div>
+          </div>
+          <div class="stat-box">
+            <div id="stat-rate" class="stat-box-val">0%</div>
+            <div class="stat-box-lbl">Taux de victoire</div>
+          </div>
+        </div>
+
+        <h3 style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-top: 0.5rem;">Meilleurs temps</h3>
+        <table class="records-table">
+          <tbody>
+            <tr>
+              <td>Débutant (9×9)</td>
+              <td id="best-beginner">—</td>
+            </tr>
+            <tr>
+              <td>Intermédiaire (16×16)</td>
+              <td id="best-intermediate">—</td>
+            </tr>
+            <tr>
+              <td>Expert (30×16)</td>
+              <td id="best-expert">—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL : Aide et Règles -->
+  <div id="help-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">Comment jouer ?</h2>
+        <button class="close-btn" data-close-modal="help-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p><strong>🎯 Objectif :</strong> Dévoiler toutes les cases sans jamais cliquer sur une mine.</p>
+        <p><strong>🖱️ Contrôles :</strong></p>
+        <ul style="padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.4rem;">
+          <li><strong>Clic gauche</strong> : Révéler une case (1er clic sécurisé avec ouverture de zone).</li>
+          <li><strong>Clic droit</strong> : Poser ou retirer un drapeau.</li>
+          <li><strong>Chording</strong> : Clic gauche ou molette sur un chiffre entouré du bon nombre de drapeaux pour dévoiler les cases adjacentes.</li>
+          <li><strong>🤖 Onglet Solveur</strong> : Visualisez les calculs du solveur en direct avec équations linéaires, probabilités exactes et entropie de Shannon.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Script autonome (compatible ouverture directe et serveur web) -->
+  <script src="dist/app.bundle.js"></script>
+</body>
+</html>

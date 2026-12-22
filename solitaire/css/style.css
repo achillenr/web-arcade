@@ -1,0 +1,676 @@
+/**
+ * Solitaire Klondike - Styles de l'Interface Principale
+ * Thèmes de tapis, disposition adaptative du plateau, barres d'état, modales et animations.
+ */
+
+/* ==========================================================================
+   Variables et Thèmes de Tapis
+   ========================================================================== */
+:root {
+  --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --header-bg: rgba(0, 0, 0, 0.28);
+  --panel-bg: rgba(255, 255, 255, 0.12);
+  --panel-border: rgba(255, 255, 255, 0.18);
+  --text-main: #ffffff;
+  --text-muted: rgba(255, 255, 255, 0.72);
+  --slot-bg: rgba(0, 0, 0, 0.18);
+  --slot-border: rgba(255, 255, 255, 0.22);
+  --accent-gold: #ffd700;
+  --accent-green: #2ecc71;
+}
+
+/* Thème 1 : Vert Casino Classique (Défaut) */
+body.theme-classic-green {
+  background: radial-gradient(circle at 50% 35%, #246b3a 0%, #174826 65%, #0f3019 100%);
+}
+
+/* Thème 2 : Bleu Nuit Élégant */
+body.theme-midnight-blue {
+  background: radial-gradient(circle at 50% 35%, #1a3254 0%, #102138 65%, #0a1422 100%);
+}
+
+/* Thème 3 : Rouge Velours */
+body.theme-velvet-red {
+  background: radial-gradient(circle at 50% 35%, #6a1b24 0%, #460f15 65%, #29080c 100%);
+}
+
+/* Thème 4 : Bois Sombre */
+body.theme-dark-wood {
+  background: radial-gradient(circle at 50% 35%, #3a251e 0%, #261712 65%, #140b08 100%);
+}
+
+/* Thème 5 : Rétro Windows 95 */
+body.theme-retro-95 {
+  background: #008080;
+}
+
+/* ==========================================================================
+   Structure Globale et Reset
+   ========================================================================== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+  font-family: var(--font-main);
+  color: var(--text-main);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ==========================================================================
+   En-tête et Barre d'Informations
+   ========================================================================== */
+.game-header {
+  background: var(--header-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--panel-border);
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  z-index: 100;
+  flex-wrap: wrap;
+}
+
+.brand-section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-title {
+  font-size: clamp(16px, 2vw, 22px);
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+.brand-title .suits-decor {
+  font-size: 14px;
+  color: var(--accent-gold);
+  letter-spacing: 2px;
+}
+
+/* Bloc Statistiques en Direct */
+.stats-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: rgba(0, 0, 0, 0.25);
+  padding: 6px 14px;
+  border-radius: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.stat-label {
+  color: var(--text-muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.stat-value {
+  color: #ffffff;
+  font-family: monospace, monospace;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Actions et Boutons */
+.actions-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  color: var(--text-main);
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+.btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.22);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #2ecc71, #27ae60);
+  border-color: #2ecc71;
+  color: #ffffff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #34d679, #2ecc71);
+}
+
+.btn-icon-only {
+  padding: 7px 9px;
+}
+
+/* Bouton Auto-Complete dynamique */
+.btn-auto-complete {
+  display: none;
+  background: linear-gradient(135deg, #ffd700, #f39c12);
+  color: #1a1a1a;
+  border: 1px solid #ffe066;
+  animation: pulseGold 1.5s infinite ease-in-out;
+  font-weight: 800;
+}
+
+.btn-auto-complete.visible {
+  display: inline-flex;
+}
+
+@keyframes pulseGold {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.7);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(255, 215, 0, 0);
+  }
+}
+
+.btn-sound.muted svg {
+  opacity: 0.45;
+}
+
+/* ==========================================================================
+   Plateau de Jeu Principal (Board)
+   ========================================================================== */
+.board-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 16px 12px 30px;
+  max-width: 1140px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.game-board {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2.5vh, 24px);
+  width: 100%;
+}
+
+/* Ligne Supérieure : Pioche, Défausse et 4 Fondations */
+.top-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+  gap: clamp(8px, 1.5vw, 16px);
+}
+
+.stock-waste-group {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.8vw, 18px);
+}
+
+.foundations-group {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.8vw, 18px);
+}
+
+/* Emplacement générique (slot vide) */
+.card-slot {
+  width: var(--card-width);
+  height: var(--card-height);
+  border-radius: var(--card-radius);
+  background: var(--slot-bg);
+  border: 2px dashed var(--slot-border);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+/* Pioche */
+.pile-stock {
+  cursor: pointer;
+}
+
+.pile-stock .card {
+  cursor: pointer;
+}
+
+.pile-count {
+  position: absolute;
+  bottom: -9px;
+  right: -7px;
+  background: rgba(0, 0, 0, 0.75);
+  color: #ffd700;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 12px;
+  padding: 1px 7px;
+  font-size: 11px;
+  font-weight: 800;
+  font-family: monospace;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.empty-stock-icon {
+  color: var(--text-muted);
+  opacity: 0.65;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.pile-stock:hover .empty-stock-icon {
+  opacity: 1;
+  transform: rotate(45deg);
+}
+
+/* Défausse */
+.pile-waste {
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Fondations */
+.foundation-slot {
+  position: relative;
+}
+
+.foundation-watermark {
+  width: 50%;
+  height: 50%;
+  opacity: 0.18;
+  color: #ffffff;
+  pointer-events: none;
+}
+
+.watermark-svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Ligne Inférieure : 7 Colonnes du Tableau */
+.tableau-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: clamp(8px, 1.8vw, 18px);
+  width: 100%;
+}
+
+.tableau-column {
+  width: 100%;
+  min-height: calc(var(--card-height) + 120px);
+  position: relative;
+  border-radius: var(--card-radius);
+  background: transparent;
+  transition: background-color 0.15s ease;
+}
+
+/* Emplacement vide de tableau */
+.tableau-column:empty::after {
+  content: 'K';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--card-width);
+  height: var(--card-height);
+  border-radius: var(--card-radius);
+  background: var(--slot-bg);
+  border: 2px dashed var(--slot-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(20px, 3.5vw, 32px);
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.15);
+  box-sizing: border-box;
+}
+
+/* Surbrillance de zone de lâcher valide */
+.drop-target-hover {
+  background-color: rgba(46, 204, 113, 0.22) !important;
+  outline: 3px solid #2ecc71;
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Modales & Overlays
+   ========================================================================== */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  padding: 16px;
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-card {
+  background: #1e242c;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 14px;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.modal-title {
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.modal-close {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 22px;
+  cursor: pointer;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.modal-close:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.modal-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Sélecteur de Thèmes */
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+  gap: 10px;
+}
+
+.theme-option {
+  height: 54px;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-end;
+  padding: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.theme-option:hover {
+  transform: scale(1.04);
+}
+
+.theme-option.selected {
+  border-color: #ffd700;
+  box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+.theme-option[data-theme="theme-classic-green"] {
+  background: radial-gradient(circle, #246b3a, #0f3019);
+}
+.theme-option[data-theme="theme-midnight-blue"] {
+  background: radial-gradient(circle, #1a3254, #0a1422);
+}
+.theme-option[data-theme="theme-velvet-red"] {
+  background: radial-gradient(circle, #6a1b24, #29080c);
+}
+.theme-option[data-theme="theme-dark-wood"] {
+  background: radial-gradient(circle, #3a251e, #140b08);
+}
+.theme-option[data-theme="theme-retro-95"] {
+  background: #008080;
+}
+
+/* Sélecteur de Dos de Cartes */
+.back-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(65px, 1fr));
+  gap: 10px;
+}
+
+.back-option {
+  aspect-ratio: 1 / 1.4;
+  border-radius: 6px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.back-option:hover {
+  transform: scale(1.06);
+}
+
+.back-option.selected {
+  border-color: #ffd700;
+  box-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
+}
+
+.back-option svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Sélecteur Radio Mode de Tirage */
+.radio-group {
+  display: flex;
+  gap: 16px;
+}
+
+.radio-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+/* Grille de Statistiques */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.stat-box {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 12px 16px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-box-title {
+  color: var(--text-muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.stat-box-value {
+  font-size: 20px;
+  font-weight: 800;
+  color: #ffd700;
+  font-family: monospace;
+}
+
+/* Modale de Victoire */
+.win-content {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+}
+
+.win-icon {
+  font-size: 56px;
+  animation: bounceTrophy 1.2s infinite ease-in-out;
+}
+
+@keyframes bounceTrophy {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.win-title {
+  font-size: 26px;
+  font-weight: 800;
+  color: #ffd700;
+}
+
+/* Canvas de la cascade de victoire */
+.win-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9990;
+  display: none;
+}
+
+/* Toast de notification */
+.toast-notification {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(30px);
+  background: rgba(18, 22, 28, 0.94);
+  color: #ffffff;
+  border: 1px solid rgba(255, 215, 0, 0.4);
+  padding: 10px 20px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  opacity: 0;
+  transition: transform 0.22s ease, opacity 0.22s ease;
+  z-index: 100000;
+}
+
+.toast-notification.active {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Responsive Mobile et Petits Écrans
+   ========================================================================== */
+@media (max-width: 768px) {
+  .game-header {
+    padding: 8px 12px;
+  }
+  .brand-title {
+    font-size: 16px;
+  }
+  .brand-title .suits-decor {
+    display: none;
+  }
+  .stats-bar {
+    order: 3;
+    width: 100%;
+    justify-content: space-around;
+    padding: 4px 10px;
+  }
+  .btn span.btn-text {
+    display: none;
+  }
+  .board-container {
+    padding: 10px 6px 20px;
+  }
+}

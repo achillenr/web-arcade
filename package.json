@@ -1,0 +1,15 @@
+{
+  "name": "web-arcade",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Collection de quatre jeux web autonomes : Game of Life Ultra, Démineur, Solitaire Klondike et Wordle Illimité.",
+  "scripts": {
+    "test:demineur": "node --test demineur/tests/engine.test.js",
+    "test:solitaire": "node solitaire/tests/game-rules.test.js && node solitaire/tests/simulation.test.js",
+    "test": "npm run test:demineur && npm run test:solitaire",
+    "build:demineur": "node demineur/build.js",
+    "dev:gol": "npm --prefix game-of-life-ultra run dev",
+    "build:gol": "npm --prefix game-of-life-ultra run build"
+  },
+  "license": "MIT"
+}

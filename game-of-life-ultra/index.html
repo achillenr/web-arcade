@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game of Life Ultra • Cyberpunk Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body class="bg-gray-950 text-slate-100 select-none overflow-hidden m-0 p-0 font-sans">
+  <div id="app" class="relative w-screen h-screen flex flex-col">
+    <!-- Top Header Bar -->
+    <header class="top-nav">
+      <div class="logo-group">
+        <div class="logo-pulse"></div>
+        <span class="logo-title">LIFE<span class="logo-highlight">ULTRA</span></span>
+        <span class="badge" id="mode-badge">SANDBOX 2D</span>
+      </div>
+
+      <!-- Quick Rule Selector -->
+      <div class="rule-container">
+        <label for="rule-select" class="text-xs uppercase text-slate-400 font-mono">Règle :</label>
+        <select id="rule-select" class="cyber-select">
+          <option value="B3/S23">Conway Standard (B3/S23)</option>
+          <option value="B36/S23">HighLife - Réplicateurs (B36/S23)</option>
+          <option value="B2/S">Seeds - Chaotique pur (B2/S)</option>
+          <option value="B3678/S34678">Day & Night - Symétrique (B3678/S34678)</option>
+          <option value="B3/S012345678">Life without Death - Labyrinthe (B3/S012345678)</option>
+          <option value="B34/S34">34 Life - Cristaux (B34/S34)</option>
+          <option value="B35678/S5678">Diamoeba - Organique (B35678/S5678)</option>
+          <option value="B368/S245">Morley - Poussière & Gliders (B368/S245)</option>
+          <option value="custom">Règle personnalisée...</option>
+        </select>
+        <span id="current-rule-string" class="rule-tag font-mono">B3/S23</span>
+      </div>
+
+      <!-- Theme Selector -->
+      <div class="theme-container">
+        <label for="theme-select" class="text-xs uppercase text-slate-400 font-mono">Thème :</label>
+        <select id="theme-select" class="cyber-select">
+          <option value="cyberpunk">Cyberpunk Neon</option>
+          <option value="matrix">Matrix Code</option>
+          <option value="solar">Solar Flare</option>
+          <option value="blueprint">Blueprint Architect</option>
+          <option value="synthwave">Synthwave 80s</option>
+        </select>
+      </div>
+
+      <!-- Grid Size Selector -->
+      <div class="grid-size-container">
+        <label for="grid-size-select" class="text-xs uppercase text-slate-400 font-mono">Grille :</label>
+        <select id="grid-size-select" class="cyber-select">
+          <option value="160x120">Normale (160x120)</option>
+          <option value="260x180">Grande (260x180)</option>
+          <option value="400x260">Géante (400x260)</option>
+          <option value="600x400">Immense (600x400)</option>
+          <option value="custom">Sur-mesure...</option>
+        </select>
+      </div>
+
+      <!-- Climate & Evolution -->
+      <div class="climate-container">
+        <label for="temp-slider" class="text-xs uppercase text-slate-400 font-mono" title="Température du monde (-20°C: Gel, 20°C: Normal, 50°C+: Surchauffe)">🌡️ <span id="temp-display">20°C</span></label>
+        <input type="range" id="temp-slider" min="-20" max="60" value="20" class="cyber-slider mini" style="width: 50px;" title="Régler la température (-20°C à 60°C)" />
+
+        <button id="toggle-daynight-btn" class="cyber-btn mini icon-only" title="Activer / Désactiver le cycle Jour / Nuit (Bascule automatique Conway / Day & Night)">
+          <span id="daynight-icon">☀️</span>
+        </button>
+
+        <label for="mutation-slider" class="text-xs uppercase text-slate-400 font-mono ml-1" title="Taux de mutation génétique spontanée">🧬 <span id="mutation-display">0%</span></label>
+        <input type="range" id="mutation-slider" min="0" max="0.05" step="0.005" value="0" class="cyber-slider mini" style="width: 45px;" title="Taux de mutation spontanée (0% à 5%)" />
+      </div>
+
+      <!-- Top Right Actions -->
+      <div class="top-actions">
+        <!-- AI Pattern Hunter -->
+        <div class="ai-hunter-group" title="Explorateur IA de vaisseaux et oscillateurs">
+          <button id="toggle-ai-hunter-btn" class="cyber-btn mini-pad" title="Voir les découvertes de l'IA">
+            <span class="icon">🤖</span> <span class="btn-text">IA : <span id="ai-hunter-count" class="font-mono text-cyan-300">0</span></span>
+          </button>
+          <button id="ai-power-btn" class="cyber-btn icon-only mini" title="Activer ou Mettre en pause la recherche IA">
+            <span id="ai-power-icon">⏸️</span>
+          </button>
+        </div>
+
+        <!-- 2D / 3D switch -->
+        <button id="toggle-3d-btn" class="cyber-btn" title="Basculer entre la vue 2D Néon et la vue 3D Voxel">
+          <span class="icon">🧊</span> <span class="btn-text">Vue 3D</span>
+        </button>
+
+        <!-- Mode Puzzle -->
+        <button id="toggle-puzzle-btn" class="cyber-btn" title="Mode Casse-tête / Défis">
+          <span class="icon">🧩</span> <span class="btn-text">Puzzles</span>
+        </button>
+
+        <!-- Sound Toggle & Scale Selector -->
+        <div class="audio-control-group">
+          <button id="audio-toggle-btn" class="cyber-btn icon-only" title="Activer / Désactiver la musique générative">
+            <span id="audio-icon">🔇</span>
+          </button>
+          <select id="scale-select" class="cyber-select mini" title="Gamme musicale générative">
+            <option value="celestial">Céleste</option>
+            <option value="hirajoshi">Hirajoshi (Zen)</option>
+            <option value="synthwave">Synthwave</option>
+            <option value="dorian">Dorien</option>
+          </select>
+          <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="0.3" class="cyber-slider mini" title="Volume sonore" />
+        </div>
+
+        <!-- Pattern Library Toggle -->
+        <button id="toggle-catalog-btn" class="cyber-btn primary" title="Bibliothèque de motifs (Gliders, Canons...)">
+          <span class="icon">📚</span> <span>Motifs</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Viewport Container -->
+    <main class="canvas-viewport" id="viewport-container">
+      <canvas id="life-canvas-2d"></canvas>
+      <div id="three-container" class="hidden"></div>
+
+      <!-- Floating Stats HUD with Sparkline Oscilloscope -->
+      <div class="stats-hud" id="stats-hud">
+        <div class="stat-item">
+          <span class="stat-label">Génération</span>
+          <span class="stat-value font-mono" id="stat-gen">0</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-label">Population</span>
+          <span class="stat-value font-mono" id="stat-pop">0</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-label">Oscillation / État</span>
+          <span class="stat-value font-mono text-xs" id="stat-status">Éteint</span>
+        </div>
+        <div class="stat-divider"></div>
+        <!-- Sparkline Oscilloscope Canvas -->
+        <div class="stat-item sparkline-item" title="Oscilloscope de population (100 dernières étapes)">
+          <span class="stat-label">Oscilloscope</span>
+          <canvas id="sparkline-canvas" width="90" height="26"></canvas>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-label">FPS</span>
+          <span class="stat-value font-mono" id="stat-fps">60</span>
+        </div>
+      </div>
+
+      <!-- Puzzle HUD -->
+      <div class="puzzle-hud hidden" id="puzzle-hud">
+        <div class="puzzle-header">
+          <h3 id="puzzle-title">Mission 1 : Premier Contact</h3>
+          <span class="puzzle-badge" id="puzzle-difficulty">Facile</span>
+        </div>
+        <p id="puzzle-desc" class="puzzle-desc">Atteignez la balise cible en plaçant un maximum de cellules autorisées.</p>
+        <div class="puzzle-metrics">
+          <div class="puzzle-metric">
+            <span>Cellules restantes :</span>
+            <strong id="puzzle-cells-left" class="text-cyan-400 font-mono">3 / 3</strong>
+          </div>
+          <div class="puzzle-metric">
+            <span>Objectif :</span>
+            <span id="puzzle-objective-status" class="text-amber-400">En attente</span>
+          </div>
+        </div>
+        <div class="puzzle-actions">
+          <button id="puzzle-prev-btn" class="cyber-btn mini">◀ Préc.</button>
+          <button id="puzzle-reset-btn" class="cyber-btn mini">Réinitialiser</button>
+          <button id="puzzle-next-btn" class="cyber-btn mini">Suiv. ▶</button>
+        </div>
+        <div class="puzzle-extra-actions mt-2 pt-2 border-t border-slate-700/50 flex gap-2">
+          <button id="puzzle-create-btn" class="cyber-btn mini w-full" title="Créer son propre niveau et obtenir un lien à partager">🛠️ Créer & Partager</button>
+        </div>
+      </div>
+
+      <!-- Stamp Preview Indicator -->
+      <div id="stamp-indicator" class="stamp-indicator hidden">
+        <span class="stamp-name" id="stamp-name">Glider</span>
+        <span class="stamp-shortcut">Touche [R] pour pivoter • [Échap] pour annuler</span>
+      </div>
+
+      <!-- Tool Overlay Controls (Left Sidebar) -->
+      <div class="left-toolbar">
+        <button id="tool-draw" class="tool-btn active" title="Dessin libre [D]">
+          <span>✏️</span>
+        </button>
+        <button id="tool-erase" class="tool-btn" title="Gomme [E]">
+          <span>🧹</span>
+        </button>
+        <button id="tool-pan" class="tool-btn" title="Déplacement caméra [Espace + Glisser]">
+          <span>🖐️</span>
+        </button>
+        <div class="toolbar-sep"></div>
+        <!-- Special Terrain Tools -->
+        <button id="tool-wall" class="tool-btn" title="Mur indestructible (bloque les cellules)">
+          <span>🧱</span>
+        </button>
+        <button id="tool-conveyor" class="tool-btn" title="Convoyeur / Tapis roulant (clic pour changer de direction)">
+          <span>➡️</span>
+        </button>
+        <button id="tool-mine" class="tool-btn" title="Mine explosive (explose en 3x3 quand touchée)">
+          <span>💣</span>
+        </button>
+        <button id="tool-portal" class="tool-btn" title="Portails de téléportation Alpha ↔ Bêta">
+          <span>🌀</span>
+        </button>
+        <button id="tool-radioactive" class="tool-btn" title="Zone Radioactive (déclenche de fortes mutations génétiques)">
+          <span>☢️</span>
+        </button>
+        <div class="toolbar-sep"></div>
+        <button id="btn-zoom-in" class="tool-btn" title="Zoomer [+]">
+          <span>🔍+</span>
+        </button>
+        <button id="btn-zoom-out" class="tool-btn" title="Dézoomer [-]">
+          <span>🔍-</span>
+        </button>
+        <button id="btn-reset-view" class="tool-btn" title="Centrer la vue [C]">
+          <span>🎯</span>
+        </button>
+        <div class="toolbar-sep"></div>
+        <button id="toggle-heatmap-btn" class="tool-btn active" title="Activer / Désactiver la traînée fantôme (Heatmap)">
+          <span>✨</span>
+        </button>
+        <button id="toggle-wrap-btn" class="tool-btn active" title="Bords toriques (rebouclage infini)">
+          <span>🌐</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- Bottom Time & Transport Controls Bar -->
+    <footer class="bottom-bar">
+      <div class="playback-group">
+        <button id="btn-rewind" class="cyber-btn icon-only" title="Rembobiner d'une génération [Flèche Gauche]">
+          <span>⏮</span>
+        </button>
+        <button id="btn-play-pause" class="cyber-btn primary large" title="Lecture / Pause [Espace]">
+          <span id="play-pause-icon">▶</span>
+        </button>
+        <button id="btn-step" class="cyber-btn icon-only" title="Avancer d'une génération [Flèche Droite]">
+          <span>⏭</span>
+        </button>
+        <button id="btn-clear" class="cyber-btn danger" title="Effacer la grille [Suppr]">
+          <span>🗑️ Vider</span>
+        </button>
+        <button id="btn-random" class="cyber-btn" title="Générer du bruit aléatoire [R]">
+          <span>🎲 Aléatoire</span>
+        </button>
+      </div>
+
+      <div class="speed-group">
+        <span class="speed-label font-mono">VITESSE : <span id="speed-display">20</span> TPS</span>
+        <input type="range" id="speed-slider" min="1" max="60" value="20" class="cyber-slider" />
+      </div>
+
+      <div class="extra-group">
+        <button id="btn-record-video" class="cyber-btn mini danger-hover" title="Enregistrer une vidéo WebM HD de la simulation">
+          <span id="record-icon">🎥</span> <span id="record-text">Enregistrer</span>
+        </button>
+        <button id="btn-import-img" class="cyber-btn mini" title="Convertir une photo ou un dessin en cellules">
+          <span>🖼️ Image</span>
+        </button>
+        <button id="btn-import-rle" class="cyber-btn mini" title="Importer un code RLE">
+          <span>📥 RLE</span>
+        </button>
+        <button id="btn-export-rle" class="cyber-btn mini" title="Exporter en format RLE">
+          <span>📤 Exporter</span>
+        </button>
+      </div>
+    </footer>
+
+    <!-- Pattern Library Drawer -->
+    <div id="catalog-drawer" class="catalog-drawer">
+      <div class="catalog-header">
+        <div class="flex items-center gap-2">
+          <span>📚</span>
+          <h2 class="text-lg font-bold text-cyan-300">Bibliothèque de Motifs</h2>
+        </div>
+        <button id="close-catalog-btn" class="cyber-btn mini icon-only">✕</button>
+      </div>
+      <div class="catalog-filter">
+        <input type="text" id="catalog-search" placeholder="Rechercher un motif (glider, gun, pulsar...)" class="cyber-input" />
+      </div>
+      <div class="catalog-tabs">
+        <button class="tab-btn active" data-tab="all">Tous</button>
+        <button class="tab-btn" data-tab="spaceships">Vaisseaux</button>
+        <button class="tab-btn" data-tab="oscillators">Oscillateurs</button>
+        <button class="tab-btn" data-tab="guns">Canons</button>
+        <button class="tab-btn" data-tab="methuselahs">Méthuselahs</button>
+      </div>
+      <div class="catalog-list" id="catalog-list"></div>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal-container" class="modal-backdrop hidden">
+      <div class="cyber-modal">
+        <div class="modal-header">
+          <h3 id="modal-title" class="text-cyan-300 font-bold">Fenêtre modale</h3>
+          <button id="modal-close-btn" class="cyber-btn mini icon-only">✕</button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+        <div class="modal-footer" id="modal-footer"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
