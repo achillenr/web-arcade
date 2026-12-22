@@ -1,5 +1,7 @@
 # Web Arcade
 
+> **Démo en ligne :** https://achillenr.github.io/web-arcade/
+
 Collection de quatre jeux navigateur regroupés dans un dépôt unifié avec un portail local unique (`index.html` + `scripts/serve.mjs`) et un `Makefile` commun.
 
 ## Jeux inclus
