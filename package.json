@@ -4,12 +4,15 @@
   "private": true,
   "description": "Collection de quatre jeux web autonomes : Game of Life Ultra, Démineur, Solitaire Klondike et Wordle Illimité.",
   "scripts": {
-    "test:demineur": "node --test demineur/tests/engine.test.js",
-    "test:solitaire": "node solitaire/tests/game-rules.test.js && node solitaire/tests/simulation.test.js",
-    "test": "npm run test:demineur && npm run test:solitaire",
-    "build:demineur": "node demineur/build.js",
-    "dev:gol": "npm --prefix game-of-life-ultra run dev",
-    "build:gol": "npm --prefix game-of-life-ultra run build"
+    "install:gol": "npm --prefix games/game-of-life-ultra ci",
+    "serve": "node scripts/serve.mjs",
+    "dev:gol": "npm --prefix games/game-of-life-ultra run dev",
+    "build:demineur": "node games/demineur/build.js",
+    "build:gol": "npm --prefix games/game-of-life-ultra run build",
+    "build": "npm run build:demineur && npm run build:gol",
+    "test:demineur": "node --test games/demineur/tests/engine.test.js",
+    "test:solitaire": "node games/solitaire/tests/game-rules.test.js && node games/solitaire/tests/simulation.test.js",
+    "test": "npm run test:demineur && npm run test:solitaire"
   },
   "license": "MIT"
 }

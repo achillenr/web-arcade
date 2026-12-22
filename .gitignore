@@ -1,5 +1,5 @@
 node_modules/
-game-of-life-ultra/dist/
+games/game-of-life-ultra/dist/
 *.local
 .env
 .env.*

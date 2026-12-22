@@ -11,7 +11,7 @@ Jeu de Solitaire Klondike autonome en JavaScript vanilla, cartes vectorielles SV
 
 ## Lancement
 
-Ouvrir directement `index.html` dans un navigateur moderne (ou double-cliquer sur `start.bat` sous Windows).
+Lancer `make serve` depuis la racine de `web-arcade` (puis ouvrir `/games/solitaire/`), ou ouvrir directement `index.html` dans un navigateur moderne.
 
 ## Raccourcis clavier
 

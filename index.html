@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web Arcade</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --border: #233044;
+      --text: #e6edf3;
+      --muted: #8b9bb4;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    main { max-width: 920px; width: 100%; }
+    h1 { margin: 0 0 0.5rem; font-size: 2rem; letter-spacing: -0.02em; }
+    p.lead { margin: 0 0 2rem; color: var(--muted); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+    a.card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    a.card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .card h2 { margin: 0 0 0.4rem; font-size: 1.15rem; }
+    .card p { margin: 0 0 0.9rem; color: var(--muted); font-size: 0.92rem; line-height: 1.45; }
+    .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+      padding: 0.15rem 0.55rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Web Arcade</h1>
+    <p class="lead">Quatre jeux navigateur autonomes servis depuis un point d'entrée unique.</p>
+    <section class="grid">
+      <a class="card" href="./games/game-of-life-ultra/dist/index.html">
+        <h2>Game of Life Ultra</h2>
+        <p>Automate cellulaire B.../S... avec vue 2D/WebGL Three.js, terrains interactifs, import d'image et export WebM.</p>
+        <span class="tag">Vite · Three.js · Nécessite make build</span>
+      </a>
+      <a class="card" href="./games/demineur/index.html">
+        <h2>Démineur Master</h2>
+        <p>Démineur responsive avec mode Sans Devinette, solveur visuel pas-à-pas et raccourci chording.</p>
+        <span class="tag">ES Modules · Canvas</span>
+      </a>
+      <a class="card" href="./games/solitaire/index.html">
+        <h2>Solitaire Klondike</h2>
+        <p>Klondike tirage 1 ou 3 cartes, glisser-déposer souris/tactile, undo illimité, indices et cartes SVG.</p>
+        <span class="tag">Vanilla JS · SVG · Web Audio</span>
+      </a>
+      <a class="card" href="./games/wordle-unlimited/index.html">
+        <h2>Wordle Illimité</h2>
+        <p>Parties illimitées hors ligne en français et anglais (> 25 000 mots), AZERTY/QWERTY et contraste élevé.</p>
+        <span class="tag">Vanilla JS · FR / EN</span>
+      </a>
+    </section>
+  </main>
+</body>
+</html>

@@ -16,4 +16,4 @@ Jeu Wordle bilingue (français et anglais) jouable hors ligne et sans limite de 
 
 ## Lancement
 
-Ouvrir directement `index.html` dans un navigateur moderne (ou lancer `lancer-wordle.bat` sous Windows).
+Lancer `make serve` depuis la racine de `web-arcade` (puis ouvrir `/games/wordle-unlimited/`), ou ouvrir directement `index.html` dans un navigateur moderne.

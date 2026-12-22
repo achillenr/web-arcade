@@ -13,12 +13,8 @@ Jeu du Démineur sans dépendance externe en HTML5, CSS3 et JavaScript (modules 
 
 ## Lancement
 
+- **Via le portail unifié** (depuis la racine de `web-arcade`) : `make serve` puis ouvrir `/games/demineur/`.
 - **Directement dans le navigateur** : ouvrir `index.html` (utilise le bundle autonome `dist/app.bundle.js`).
-- **Via le serveur local Node.js** :
-
-```bash
-node server.js
-```
 
 ## Build et tests
 
@@ -35,7 +31,6 @@ npm test
 ```text
 demineur/
 ├── index.html
-├── server.js             # Serveur HTTP local zéro dépendance
 ├── build.js              # Générateur du bundle autonome
 ├── dist/app.bundle.js    # Bundle prêt pour ouverture directe file://
 ├── src/

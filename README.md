@@ -1,55 +1,52 @@
 # Web Arcade
 
-Collection de quatre jeux navigateur regroupés dans un seul dépôt : un automate cellulaire 2D/3D complet, un Démineur avec solveur visuel sans devinette, un Solitaire Klondike vectoriel et un Wordle bilingue hors ligne.
+Collection de quatre jeux navigateur regroupés dans un dépôt unifié avec un portail local unique (`index.html` + `scripts/serve.mjs`) et un `Makefile` commun.
 
 ## Jeux inclus
 
-| Dossier | Jeu | Technologies | Lancement |
-| :--- | :--- | :--- | :--- |
-| [`game-of-life-ultra/`](game-of-life-ultra/) | **Game of Life Ultra** — Automate cellulaire `B.../S...`, vue Canvas & WebGL Three.js, terrains interactifs, détecteur d'oscillateurs, import d'image et export WebM | JavaScript (ESM), Vite, Three.js, Web Audio API | `cd game-of-life-ultra && npm install && npm run dev` |
-| [`demineur/`](demineur/) | **Démineur Master** — Démineur responsive avec mode *Sans Devinette* (algèbre de contraintes), solveur visuel pas-à-pas, chording et thèmes sombre/clair | JavaScript (ESM), HTML5 Canvas, CSS3, Node.js | Ouvrir `demineur/index.html` ou `node demineur/server.js` |
-| [`solitaire/`](solitaire/) | **Solitaire Klondike** — Tirage 1 ou 3 cartes, glisser-déposer souris/tactile, undo illimité, indices stratégiques, auto-complétion, cartes SVG et audio procédural | JavaScript vanilla, SVG, CSS3, Web Audio API | Ouvrir `solitaire/index.html` |
-| [`wordle-unlimited/`](wordle-unlimited/) | **Wordle Illimité** — Parties illimitées hors ligne en français (gestion des accents, > 10 000 mots) et anglais (~15 000 mots), AZERTY/QWERTY, mode difficile et contraste élevé | JavaScript vanilla, HTML5, CSS3, Web Audio API | Ouvrir `wordle-unlimited/index.html` |
+| Dossier | Jeu | Technologies |
+| :--- | :--- | :--- |
+| [`games/game-of-life-ultra/`](games/game-of-life-ultra/) | **Game of Life Ultra** — Automate cellulaire `B.../S...`, vue 2D & WebGL Three.js, terrains interactifs, détecteur d'oscillateurs, import d'image et export WebM | JavaScript (ESM), Vite, Three.js, Web Audio API |
+| [`games/demineur/`](games/demineur/) | **Démineur Master** — Démineur responsive avec mode *Sans Devinette*, solveur visuel pas-à-pas, chording et thèmes sombre/clair | JavaScript (ESM), HTML5 Canvas, CSS3 |
+| [`games/solitaire/`](games/solitaire/) | **Solitaire Klondike** — Tirage 1 ou 3 cartes, glisser-déposer souris/tactile, undo illimité, indices stratégiques, auto-complétion, cartes SVG et audio procédural | JavaScript vanilla, SVG, CSS3, Web Audio API |
+| [`games/wordle-unlimited/`](games/wordle-unlimited/) | **Wordle Illimité** — Parties illimitées hors ligne en français (> 10 000 mots, normalisation des accents) et anglais (~15 000 mots), AZERTY/QWERTY, mode difficile et contraste élevé | JavaScript vanilla, HTML5, CSS3, Web Audio API |
 
-## Structure du dépôt
+## Architecture
 
 ```text
 web-arcade/
-├── game-of-life-ultra/   # Automate cellulaire (Vite + Three.js)
-├── demineur/             # Démineur + solveur visuel + tests unitaires (Node)
-├── solitaire/            # Solitaire Klondike + tests de règles et simulation
-├── wordle-unlimited/     # Wordle bilingue FR/EN autonome
-├── package.json          # Scripts centralisés de tests et de build
+├── index.html                        # Portail unique permettant d'accéder aux 4 jeux
+├── scripts/
+│   └── serve.mjs                     # Serveur HTTP local zéro dépendance
+├── games/
+│   ├── game-of-life-ultra/           # Automate cellulaire (Vite + Three.js)
+│   ├── demineur/                     # Démineur + solveur visuel + 8 tests unitaires
+│   ├── solitaire/                    # Solitaire Klondike + 12 tests (règles + simulation)
+│   └── wordle-unlimited/             # Wordle bilingue FR/EN autonome
+├── package.json
+├── Makefile
 └── LICENSE
 ```
 
-## Démarrage rapide
+## Prérequis
 
-### Jeux autonomes sans installation
+- Node.js 20+ et npm
 
-`demineur/index.html`, `solitaire/index.html` et `wordle-unlimited/index.html` peuvent être ouverts directement dans un navigateur moderne (ou via `node demineur/server.js` pour un serveur local sur `http://localhost:3000`).
+## Commandes
 
-### Game of Life Ultra (Vite)
+Toutes les opérations s'exécutent depuis la racine du dépôt :
 
-```bash
-cd game-of-life-ultra
-npm install
-npm run dev
-```
+| Action | Via `Makefile` | Commande directe |
+| :--- | :--- | :--- |
+| Afficher l'aide | `make help` | — |
+| Installer les dépendances (`game-of-life-ultra`) | `make install` | `npm run install:gol` |
+| Construire les bundles (`demineur` + `game-of-life-ultra`) | `make build` | `npm run build` |
+| Lancer le portail local des 4 jeux (`http://127.0.0.1:3000`) | `make serve` | `npm run serve` |
+| Lancer Vite en dev pour Game of Life Ultra | `make dev-gol` | `npm run dev:gol` |
+| Exécuter les tests (Démineur + Solitaire) | `make test` | `npm test` |
+| Nettoyer les artefacts de build | `make clean` | — |
 
-## Tests automatisés
-
-Les moteurs de jeu du Démineur (8 tests) et du Solitaire (10 tests de règles + simulation d'auto-complétion) s'exécutent depuis la racine avec Node.js 20+ :
-
-```bash
-npm test
-```
-
-Pour reconstruire le bundle autonome du Démineur après modification de `demineur/src/` :
-
-```bash
-npm run build:demineur
-```
+*(Les jeux `demineur`, `solitaire` et `wordle-unlimited` fonctionnent aussi directement en ouvrant leur `index.html` dans un navigateur sans serveur.)*
 
 ## Licence
 
