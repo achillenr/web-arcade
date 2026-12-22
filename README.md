@@ -1,5 +1,9 @@
 # Web Arcade
 
+[![CI](https://github.com/achillenr/web-arcade/actions/workflows/ci.yml/badge.svg)](https://github.com/achillenr/web-arcade/actions/workflows/ci.yml)
+[![Demo](https://img.shields.io/badge/Demo-GitHub_Pages-brightgreen.svg)](https://achillenr.github.io/web-arcade/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 > **Démo en ligne :** https://achillenr.github.io/web-arcade/
 
 Collection de quatre jeux navigateur regroupés dans un dépôt unifié avec un portail local unique (`index.html` + `scripts/serve.mjs`) et un `Makefile` commun.
